@@ -1,11 +1,14 @@
 import sqlite3
+from pathlib import Path
 import pandas as pd 
 import joblib
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
 def load_invoice_data():
-    conn = sqlite3.connect("C:/Users/priya/OneDrive/Documents/Projects/Vendor Invoice Intelligence System/data/inventory.db")
+    BASE_DIR = Path(__file__).resolve().parent.parent
+    db_path = BASE_DIR / "data" / "inventory.db"
+    conn = sqlite3.connect(str(db_path))
 
     query = """
     WITH purchase_agg AS (
@@ -60,7 +63,7 @@ def split_data(df, features, target):
 def scale_features(X_train, X_test, scaler_path):
     scaler = StandardScaler()
     X_train_scaled = scaler.fit_transform(X_train)
-    X_test_scaled = scaler.fit_transform(X_test)
+    X_test_scaled = scaler.transform(X_test)
 
     joblib.dump(scaler, 'models/scaler.pkl')
     return X_train_scaled, X_test_scaled
